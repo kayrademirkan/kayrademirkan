@@ -1,0 +1,23 @@
+name: Refresh profile image cache
+
+# GitHub, README'deki dis resimleri Camo ile onbellege alir; bu yuzden
+# katki grafigi/rozetler gec guncellenir. Bu is periyodik olarak Camo
+# onbellegini temizleyerek grafigin guncel kalmasini saglar.
+
+on:
+  schedule:
+    - cron: "17 */6 * * *" # her 6 saatte bir
+  workflow_dispatch: {}
+
+jobs:
+  purge-camo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Purge camo cache
+        run: |
+          curl -sL "https://github.com/${{ github.repository_owner }}" \
+            | grep -oE 'https://camo.githubusercontent.com/[a-z0-9]+' \
+            | sort -u \
+            | while read -r url; do
+                curl -s -X PURGE "$url" >/dev/null && echo "purged $url"
+              done
