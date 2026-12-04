@@ -23,7 +23,7 @@ jobs:
         run: node scripts/build-cards.mjs
       - name: Commit if changed
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "Kayra Demirkan"
+          git config user.email "76133239+kayrademirkan@users.noreply.github.com"
           git add assets
           git diff --cached --quiet || (git commit -m "Update profile cards" && git push)

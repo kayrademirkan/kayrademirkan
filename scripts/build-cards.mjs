@@ -86,10 +86,17 @@ for (const d of days) {
 }
 
 // ---------- Düzen ----------
-// Tam genişlik 840, yarım kart 414 (README'de %49.4 ile yan yana).
-const FULL = 840, HALF = 414, ROW = 214;
+// GitHub README'de grid yok. Sol kutular <img align="left"> ile yüzer; GitHub bu
+// resimlere 20px sağ boşluk verir. Dikey aralık da 20px olsun diye her kartın
+// altında saydam GAP payı var (satır kutusunun kendi boşluğu LINE ile hesaba katılır).
+const FULL = 840, HALF = 405, GAP = 14, LINE = 6;
+const ROW = 196; // sağ sütundaki proje kartı
+const TALL = 2 * ROW + GAP + 2 * LINE; // Tutma: iki proje kartı + aradaki boşluk
+const PILL = 52;
+const STACK_H = 4 * PILL + 3 * (GAP + LINE); // dört iletişim hapıyla aynı boy
 
-// Yarım kartın alt satırı: ince çizgi + solda bilgi + sağda değer
+const svgP = (w, h, body, title, pad = GAP) => svg(w, h + pad, body, title);
+
 const footer = (w, h, left, right) => `
 <line x1="26" y1="${h - 58}" x2="${w - 26}" y2="${h - 58}" stroke="${C.line}" stroke-width="1.5"/>
 ${text(26, h - 26, left, 14, 700, C.muted)}
@@ -127,29 +134,30 @@ ${text(42, 142, "I build web platforms, native iOS and Android apps,", 16, 500, 
 ${text(42, 164, "and the tools that run them, end to end.", 16, 500, C.ink)}
 <circle cx="${w - 105}" cy="${h / 2}" r="66" fill="${C.ink}"/>
 ${text(w - 105, h / 2 + 19, "KD", 52, 900, C.lime, `text-anchor="middle" letter-spacing="-1.5"`)}`;
-  write("hero.svg", svg(w, h, body, "Kayra Demirkan, founder of Exludio"));
+  write("hero.svg", svgP(w, h, body, "Kayra Demirkan, founder of Exludio", GAP * (FULL / 832)));
 }
 
-// ---------- Tutma ----------
+// ---------- Tutma (uzun kutu) ----------
 {
-  const w = HALF, h = ROW;
+  const w = HALF, h = TALL;
   const icon = readFileSync(join(ROOT, "scripts", "tutma-icon.png")).toString("base64");
-  const fig = (x, n, label) =>
-    `${text(x, 132, n, 22, 900, C.red, `letter-spacing="-0.5"`)}
-${text(x, 152, label, 12, 600, C.muted)}`;
+  const fig = (x, y, n, label) =>
+    `${text(x, y, n, 32, 900, C.red, `letter-spacing="-0.6"`)}
+${text(x, y + 24, label, 12.5, 600, C.muted)}`;
   const body = `
 ${card(w, h)}
-<defs><clipPath id="ic"><rect x="26" y="26" width="64" height="64" rx="16"/></clipPath></defs>
-<image x="26" y="26" width="64" height="64" clip-path="url(#ic)" xlink:href="data:image/png;base64,${icon}"/>
-<rect x="26.5" y="26.5" width="63" height="63" rx="15.5" fill="none" stroke="#000" stroke-opacity=".06"/>
-${text(104, 54, "Tutma", 26, 900, C.ink, `letter-spacing="-0.6"`)}
-${text(105, 78, "The nearest clean toilet.", 15, 500, C.body)}
-${pill(w - 24, 28, "App")}
-${fig(26, "81", "provinces")}
-${fig(118, "889", "districts")}
-${fig(222, "24,700", "locations")}
+<defs><clipPath id="ic"><rect x="26" y="28" width="104" height="104" rx="24"/></clipPath></defs>
+<image x="26" y="28" width="104" height="104" clip-path="url(#ic)" xlink:href="data:image/png;base64,${icon}"/>
+<rect x="26.5" y="28.5" width="103" height="103" rx="23.5" fill="none" stroke="#000" stroke-opacity=".06"/>
+${pill(w - 24, 30, "App")}
+${text(26, 190, "Tutma: Tuvalet Bul!", 29, 900, C.ink, `letter-spacing="-0.8"`)}
+${text(27, 219, "The nearest clean toilet in Turkey.", 15.5, 500, C.body)}
+<line x1="26" y1="252" x2="${w - 26}" y2="252" stroke="${C.line}" stroke-width="1.5"/>
+${fig(26, 304, "81", "provinces")}
+${fig(126, 304, "889", "districts")}
+${fig(236, 304, "24,700", "locations")}
 ${footer(w, h, "iOS · Android", "Built at Exludio")}`;
-  write("tutma.svg", svg(w, h, body, "Tutma: Tuvalet Bul! The nearest clean toilet. 81 provinces, 889 districts, 24,700 locations. iOS and Android. Built at Exludio."));
+  write("tutma.svg", svgP(w, h, body, "Tutma: Tuvalet Bul! The nearest clean toilet in Turkey. 81 provinces, 889 districts, 24,700 locations. iOS and Android. Built at Exludio."));
 }
 
 // ---------- Proje kartları ----------
@@ -158,11 +166,11 @@ function project(name, { title: t, lang, color, desc, meta, stars }) {
   const lines = wrap(desc, 42);
   const body = `
 ${card(w, h)}
-${text(26, 56, t, 26, 900, C.ink, `letter-spacing="-0.6"`)}
-${pill(w - 24, 34, lang, color)}
-${lines.map((l, i) => text(26, 94 + i * 23, l, 15.5, 500, C.body)).join("\n")}
+${text(26, 54, t, 26, 900, C.ink, `letter-spacing="-0.6"`)}
+${pill(w - 24, 32, lang, color)}
+${lines.map((l, i) => text(26, 86 + i * 21, l, 15, 500, C.body)).join("\n")}
 ${footer(w, h, meta, `★ ${stars}`)}`;
-  write(`project-${name}.svg`, svg(w, h, body, `${t}: ${desc}`));
+  write(`project-${name}.svg`, svgP(w, h, body, `${t}: ${desc}`));
 }
 project("guidelint", {
   title: "guidelint",
@@ -183,25 +191,40 @@ project("opencrypto", {
 
 // ---------- Teknoloji ----------
 {
-  const w = HALF, h = ROW;
+  const w = HALF, h = STACK_H;
   const rows = [
     ["Web", "TypeScript, Next.js, React"],
     ["Mobile", "React Native, Swift, Flutter"],
     ["Backend", "Node.js, FastAPI, PostgreSQL"],
     ["Infra", "Docker, Linux, Nginx, Vercel"],
   ];
+  const top = 92, gapY = (h - top - 30) / (rows.length - 1);
   const body = `
 ${card(w, h)}
 ${text(26, 56, "Stack", 26, 900, C.ink, `letter-spacing="-0.6"`)}
 ${rows
   .map(([l, items], i) => {
-    const y = 96 + i * 30;
+    const y = top + i * gapY;
     return `${text(26, y, l, 14, 800, C.ink)}
 ${text(108, y, items, 14.5, 500, C.body)}`;
   })
   .join("\n")}`;
-  write("stack.svg", svg(w, h, body, "Stack. " + rows.map(([l, i]) => `${l}: ${i}`).join(". ")));
+  write("stack.svg", svgP(w, h, body, "Stack. " + rows.map(([l, i]) => `${l}: ${i}`).join(". ")));
 }
+
+// ---------- İletişim ----------
+function contact(name, label, sub, primary) {
+  const w = HALF, h = PILL;
+  const body = `
+<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="${h / 2}" fill="${primary ? C.lime : C.card}"${primary ? "" : ` stroke="${C.line}" stroke-width="1.5"`}/>
+${text(26, 31.5, label, 15, 800, C.ink)}
+${text(w - 26, 31.5, sub, 13.5, 600, primary ? C.body : C.muted, `text-anchor="end"`)}`;
+  write(`contact-${name}.svg`, svgP(w, h, body, `${label}: ${sub}`));
+}
+contact("site", "Website", "exludio.com", true);
+contact("linkedin", "LinkedIn", "in/kayrademirkan");
+contact("x", "X", "@kayrademirkann");
+contact("email", "Email", "kayrademirkan@gmail.com");
 
 // ---------- Etkinlik grafiği ----------
 {
@@ -245,16 +268,3 @@ ${months.join("\n")}
 ${text(peakX, top - 10, fmt(max), 12, 800, C.ink, `text-anchor="${peak > n - 4 ? "end" : "middle"}"`)}`;
   write("activity.svg", svg(w, h, body, `${fmt(cal.totalContributions)} contributions in the last year`));
 }
-
-// ---------- İletişim ----------
-function contact(name, label, primary) {
-  const w = 204, h = 52;
-  const body = `
-<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="26" fill="${primary ? C.lime : C.card}"${primary ? "" : ` stroke="${C.line}" stroke-width="1.5"`}/>
-${text(w / 2, 31.5, label, 15, 800, C.ink, `text-anchor="middle"`)}`;
-  write(`contact-${name}.svg`, svg(w, h, body, label));
-}
-contact("site", "exludio.com", true);
-contact("linkedin", "LinkedIn");
-contact("x", "X");
-contact("email", "Email");
