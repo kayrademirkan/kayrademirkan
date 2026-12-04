@@ -268,3 +268,17 @@ ${months.join("\n")}
 ${text(peakX, top - 10, fmt(max), 12, 800, C.ink, `text-anchor="${peak > n - 4 ? "end" : "middle"}"`)}`;
   write("activity.svg", svg(w, h, body, `${fmt(cal.totalContributions)} contributions in the last year`));
 }
+
+// ---------- Önbellek kırıcı ----------
+// GitHub resimleri birkaç dakika önbellekte tutar; README'deki her kart adresine
+// içeriğin kısa özetini ekleyerek değişen kartın hemen görünmesini sağlarız.
+{
+  const { createHash } = await import("node:crypto");
+  const readmePath = join(ROOT, "README.md");
+  const readme = readFileSync(readmePath, "utf8").replace(/src="assets\/([\w.-]+\.svg)(\?v=\w+)?"/g, (_, f) => {
+    const v = createHash("sha1").update(readFileSync(join(OUT, f))).digest("hex").slice(0, 8);
+    return `src="assets/${f}?v=${v}"`;
+  });
+  writeFileSync(readmePath, readme);
+  console.log("README cache keys updated");
+}
