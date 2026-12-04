@@ -2,6 +2,6 @@
 <title>X</title>
 <style>text{font-family:Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif}</style>
 
-<rect x="1" y="1" width="202" height="58" rx="30" fill="#111111"/>
-<text x="102" y="36" font-size="16" font-weight="800" fill="#FFFFFF" text-anchor="middle">X</text>
+<rect x="1" y="1" width="202" height="58" rx="30" fill="#FFFFFF" stroke="#E3E9B4" stroke-width="1.5"/>
+<text x="102" y="36" font-size="16" font-weight="800" fill="#111111" text-anchor="middle">X</text>
 </svg>

@@ -104,8 +104,8 @@ function title(name, label) {
   const w = 840, h = 64, size = 22;
   const tw = approxWidth(label.toUpperCase(), size, 900);
   const body = `
-<rect x="0" y="${h - 31}" width="${tw + 12}" height="15" fill="${C.lime}"/>
-${text(6, h - 20, label.toUpperCase(), size, 900, C.ink, `textLength="${tw}" lengthAdjust="spacing"`)}`;
+<rect x="0" y="14" width="${tw + 36}" height="42" rx="21" fill="${C.lime}"/>
+${text(18, 43, label.toUpperCase(), size, 900, C.ink, `textLength="${tw}" lengthAdjust="spacing"`)}`;
   write(`title-${name}.svg`, svg(w, h, body, label));
 }
 title("apps", "Apps");
@@ -137,9 +137,9 @@ ${text(w - 28 - tagW / 2, 46, tag, 12, 700, C.body, `text-anchor="middle"`)}`;
 function store(name, small, big) {
   const w = 414, h = 64;
   const body = `
-<rect width="${w}" height="${h}" rx="16" fill="${C.ink}"/>
-${text(w / 2, 27, small, 12, 500, "#FFFFFF", `text-anchor="middle" opacity=".75"`)}
-${text(w / 2, 48, big, 19, 700, "#FFFFFF", `text-anchor="middle"`)}`;
+<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="16" fill="${C.card}" stroke="${C.line}" stroke-width="1.5"/>
+${text(w / 2, 27, small, 12, 500, C.muted, `text-anchor="middle"`)}
+${text(w / 2, 48, big, 19, 800, C.ink, `text-anchor="middle"`)}`;
   write(`store-${name}.svg`, svg(w, h, body, `${small} ${big}`));
 }
 store("ios", "Download on the", "App Store");
@@ -261,8 +261,8 @@ ${text(x0 + peak * step + step / 2, base - ((base - top) * max) / max - 10, fmt(
 function contact(name, label, dark) {
   const w = 204, h = 60;
   const body = `
-<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="30" fill="${dark ? C.ink : C.lime}"/>
-${text(w / 2, 36, label, 16, 800, dark ? "#FFFFFF" : C.ink, `text-anchor="middle"`)}`;
+<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="30" fill="${dark ? C.card : C.lime}"${dark ? ` stroke="${C.line}" stroke-width="1.5"` : ""}/>
+${text(w / 2, 36, label, 16, 800, C.ink, `text-anchor="middle"`)}`;
   write(`contact-${name}.svg`, svg(w, h, body, label));
 }
 contact("site", "exludio.com", false);
