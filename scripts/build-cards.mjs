@@ -92,7 +92,7 @@ for (const d of days) {
 const FULL = 840, HALF = 405, GAP = 14, LINE = 6;
 const ROW = 196; // sağ sütundaki proje kartı
 const TALL = 2 * ROW + GAP + 2 * LINE; // Tutma: iki proje kartı + aradaki boşluk
-const PILL = 52;
+const PILL = 46;
 const STACK_H = 4 * PILL + 3 * (GAP + LINE); // dört iletişim hapıyla aynı boy
 
 const svgP = (w, h, body, title, pad = GAP) => svg(w, h + pad, body, title);
@@ -213,15 +213,15 @@ ${text(108, y, items, 14.5, 500, C.body)}`;
 }
 
 // ---------- İletişim ----------
-function contact(name, label, sub, primary) {
+function contact(name, label, sub) {
   const w = HALF, h = PILL;
   const body = `
-<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="${h / 2}" fill="${primary ? C.lime : C.card}"${primary ? "" : ` stroke="${C.line}" stroke-width="1.5"`}/>
-${text(26, 31.5, label, 15, 800, C.ink)}
-${text(w - 26, 31.5, sub, 13.5, 600, primary ? C.body : C.muted, `text-anchor="end"`)}`;
+<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="${h / 2}" fill="${C.card}" stroke="${C.line}" stroke-width="1.5"/>
+${text(24, h / 2 + 5, label, 14, 800, C.ink)}
+${text(w - 24, h / 2 + 5, sub, 13.5, 500, C.muted, `text-anchor="end"`)}`;
   write(`contact-${name}.svg`, svgP(w, h, body, `${label}: ${sub}`));
 }
-contact("site", "Website", "exludio.com", true);
+contact("site", "Website", "exludio.com");
 contact("linkedin", "LinkedIn", "in/kayrademirkan");
 contact("x", "X", "@kayrademirkann");
 contact("email", "Email", "kayrademirkan@gmail.com");
@@ -270,15 +270,26 @@ ${text(peakX, top - 10, fmt(max), 12, 800, C.ink, `text-anchor="${peak > n - 4 ?
 }
 
 // ---------- Önbellek kırıcı ----------
-// GitHub resimleri birkaç dakika önbellekte tutar; README'deki her kart adresine
-// içeriğin kısa özetini ekleyerek değişen kartın hemen görünmesini sağlarız.
+// GitHub resimleri dakikalarca önbellekte tutar ve yönlendirmede ?v= sorgusunu atar.
+// Bu yüzden içeriğin kısa özetini dosya adına koyarız: kart değişince adres de değişir.
 {
   const { createHash } = await import("node:crypto");
-  const readmePath = join(ROOT, "README.md");
-  const readme = readFileSync(readmePath, "utf8").replace(/src="assets\/([\w.-]+\.svg)(\?v=\w+)?"/g, (_, f) => {
+  const { readdirSync, renameSync, unlinkSync } = await import("node:fs");
+  const files = readdirSync(OUT);
+  const fresh = files.filter((f) => /^[\w-]+\.svg$/.test(f));
+  const map = {};
+  for (const f of fresh) {
+    const base = f.replace(/\.svg$/, "");
     const v = createHash("sha1").update(readFileSync(join(OUT, f))).digest("hex").slice(0, 8);
-    return `src="assets/${f}?v=${v}"`;
-  });
+    for (const old of files) if (old.startsWith(base + ".") && old !== f) unlinkSync(join(OUT, old));
+    renameSync(join(OUT, f), join(OUT, `${base}.${v}.svg`));
+    map[base] = `${base}.${v}.svg`;
+  }
+  const readmePath = join(ROOT, "README.md");
+  const readme = readFileSync(readmePath, "utf8").replace(
+    /src="assets\/([\w-]+)(?:\.[0-9a-f]{8})?\.svg(?:\?v=\w+)?"/g,
+    (m, base) => (map[base] ? `src="assets/${map[base]}"` : m),
+  );
   writeFileSync(readmePath, readme);
-  console.log("README cache keys updated");
+  console.log("README image names updated");
 }
