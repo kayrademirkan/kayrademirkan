@@ -7,6 +7,6 @@
 <a href="https://www.linkedin.com/in/kayrademirkan/"><img src="assets/contact-linkedin.7ad02e17.svg" width="48.6%" alt="LinkedIn" /></a>
 <a href="https://x.com/kayrademirkann"><img src="assets/contact-x.8a23bae6.svg" width="48.6%" alt="X" /></a>
 <a href="mailto:kayrademirkan@gmail.com"><img src="assets/contact-email.b0a452d9.svg" width="48.6%" alt="Email: kayrademirkan@gmail.com" /></a>
-<img src="assets/activity.04c43204.svg" width="100%" alt="Contributions in the last year" />
+<img src="assets/activity.b826c230.svg" width="100%" alt="Contributions in the last year" />
 
 <sub>Tutma on <a href="https://apps.apple.com/tr/app/tutma-tuvalet-bul/id6808057218">App Store</a> · <a href="https://play.google.com/store/apps/details?id=com.acilwc.app">Google Play</a></sub>
